@@ -1,0 +1,104 @@
+# Git and version control
+.git
+.gitignore
+.gitattributes
+
+# Docker files (avoid recursive builds)
+Dockerfile*
+docker-compose*
+.dockerignore
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+!docker/env.example
+
+# Runtime data and outputs
+backups/
+runs/
+logs/
+*.log
+hash_backups/
+incremental_backups/
+scheduler_backups/
+tree_backups/
+data/
+db_backups/
+large_file_test/
+
+# Large test files
+test_website/
+**/cache/
+**/*.tmp
+**/*.bin
+**/*mb.bin
+**/*MB.bin
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+.coverage
+.pytest_cache/
+.tox/
+venv/
+.venv/
+htmlcov/
+
+# Node.js / Web
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.npm
+.yarn-integrity
+web/dist/
+web/node_modules/
+web/.vite/
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Documentation (except essential README)
+*.md
+!README.md
+
+# Deployment and CI/CD
+deploy/
+.github/
+.gitlab-ci.yml
+.travis.yml
+
+# Config files (will be mounted as volumes) 
+config-*.yml
+!config-quickstart.yml
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3

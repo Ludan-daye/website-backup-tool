@@ -1,0 +1,45 @@
+# 调度器功能演示配置
+github:
+  repo: "testuser/backup-repo"
+  branch: "backup"
+  token: "ghp_test_token_placeholder"
+
+backup:
+  paths:
+    - "/Users/a1-6/iCloud云盘（归档）/Desktop/文稿 - 杰的MacBook Pro/开源项目/备份网站/test_website"
+  
+  include:
+    - "*.html"
+    - "*.css" 
+    - "*.js"
+    - "*.py"
+  
+  exclude:
+    - "*.log"
+    - "__pycache__/*"
+  
+  mode: "archive"
+  output_dir: "scheduler_backups"
+  
+  incremental:
+    enabled: true
+    mode: "mtime_size"
+    only_on_change: true
+    summary: true
+    state_dir: "runs/state_scheduler"
+
+# 调度配置
+schedule:
+  enabled: true                    # 启用调度
+  cron: "*/2 * * * *"             # 每2分钟执行一次（测试用）
+  timezone: "Asia/Shanghai"        # 时区
+  run_on_start: false             # 启动时不立即运行
+  misfire_grace_time: 60          # 错过执行的宽限时间（秒）
+  max_instances: 1                # 最大并发实例数
+
+database:
+  enabled: false
+
+# 日志配置
+log_level: "INFO"
+log_file: "logs/backup.log"      # 日志文件路径

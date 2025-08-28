@@ -1,0 +1,53 @@
+# Website Backup Configuration
+# 配置文件示例
+
+github:
+  repo: "username/backup-repo"  # GitHub仓库 格式: username/repo
+  branch: "backup"              # 备份分支
+  token: "ghp_xxxxxxxxxxxxxxxxxxxx"  # GitHub Personal Access Token
+
+backup:
+  # 要备份的路径列表
+  paths:
+    - "/var/www/html"           # 网站根目录
+    - "/etc/nginx"              # Nginx配置
+    - "/etc/apache2"            # Apache配置 (如果使用)
+  
+  # 文件过滤
+  include:
+    - "*.html"
+    - "*.css"
+    - "*.js"
+    - "*.php"
+    - "*.py"
+    - "*.conf"
+    - "*.txt"
+    - "*.md"
+  
+  exclude:
+    - "*.log"
+    - "*.tmp"
+    - "cache/*"
+    - "node_modules/*"
+    - ".git/*"
+  
+  # 定时任务 (可选)
+  cron: "0 2 * * *"             # 每天凌晨2点执行
+  
+  # 选项
+  compress: true                # 启用压缩
+  incremental: true             # 增量备份
+
+# 数据库备份 (可选)
+database:
+  enabled: false                # 是否启用数据库备份
+  type: "mysql"                 # 数据库类型: mysql, postgresql, sqlite
+  host: "localhost"
+  port: 3306
+  username: "backup_user"
+  password: "your_password"
+  database: "your_database"
+
+# 日志配置
+log_level: "INFO"              # 日志级别: DEBUG, INFO, WARNING, ERROR
+log_file: "backup.log"         # 日志文件 (可选)

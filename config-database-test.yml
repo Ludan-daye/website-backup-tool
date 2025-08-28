@@ -1,0 +1,30 @@
+# 数据库备份测试配置
+github:
+  repo: "testuser/backup-repo"
+  branch: "backup"
+  token: "ghp_test_token_placeholder"
+
+backup:
+  paths:
+    - "/Users/a1-6/iCloud云盘（归档）/Desktop/文稿 - 杰的MacBook Pro/开源项目/备份网站/test_website"
+  
+  mode: "archive"
+  output_dir: "db_test_backups"
+  
+  incremental:
+    enabled: true
+    mode: "mtime_size"
+    only_on_change: true
+    summary: true
+    state_dir: "runs/state_db"
+
+database:
+  enabled: true
+  type: "mysql"
+  host: "localhost"
+  port: 3306
+  username: "backup_user"
+  password: "test_password"
+  database: "test_db"
+
+log_level: "DEBUG"

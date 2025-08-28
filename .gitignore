@@ -1,0 +1,74 @@
+# Environment variables
+.env
+.env.local
+.env.production
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+.coverage
+.pytest_cache/
+.tox/
+venv/
+.venv/
+
+# Backup data and runtime files
+backups/
+runs/
+logs/
+*.log
+hash_backups/
+incremental_backups/
+scheduler_backups/
+tree_backups/
+
+# Large test files
+test_website/*.bin
+test_website/cache/
+test_website/error.log
+
+# Node.js / Web
+web/node_modules/
+web/dist/
+web/.vite/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.npm
+.yarn-integrity
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# OS generated files
+Thumbs.db
+
+# Docker
+.env
+
+# Claude Code settings (keep local only)
+.claude/

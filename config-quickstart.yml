@@ -1,0 +1,40 @@
+# Quick Start 配置示例
+# 适合新手5分钟快速入门使用
+
+github:
+  repo: "your-username/backup-repo"   # 修改为你的GitHub仓库
+  branch: "backup"                    # 备份分支
+  token: "ghp_your_token_here"        # 修改为你的GitHub PAT
+
+backup:
+  paths:
+    - "/Users/a1-6/iCloud云盘（归档）/Desktop/文稿 - 杰的MacBook Pro/开源项目/备份网站/test_website"   # 修改为你的路径
+  
+  include:
+    - "*.html"
+    - "*.css"
+    - "*.js"
+    - "*.py"
+    - "*.txt"
+  
+  exclude:
+    - "*.log"
+    - "__pycache__/*"
+    - "*.tmp"
+  
+  # 备份模式配置
+  mode: "archive"                     # archive（归档）或 tree（目录结构）
+  output_dir: "quickstart_backups"    # 备份输出目录
+  
+  # 增量备份配置（推荐新手配置）
+  incremental:
+    enabled: true                     # 启用增量备份
+    mode: "mtime_size"               # mtime_size 或 hash
+    only_on_change: true             # 无变化时跳过提交
+    summary: true                    # 在提交消息中包含变更摘要
+    state_dir: "runs/state"          # 状态文件目录
+
+database:
+  enabled: false                      # 新手先不启用数据库备份
+
+log_level: "INFO"                    # 日志级别

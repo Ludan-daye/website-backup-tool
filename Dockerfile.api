@@ -1,0 +1,94 @@
+# Website Backup API - Production Docker Image
+# Multi-stage build with security hardening and minimal footprint
+
+# Build stage - temporary container for installing dependencies
+FROM python:3.11-slim as builder
+
+# Install build dependencies
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    gcc \
+    g++ \
+    libffi-dev \
+    libssl-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+# Create virtual environment
+RUN python -m venv /opt/venv
+ENV PATH="/opt/venv/bin:$PATH"
+
+# Copy and install Python dependencies
+COPY pyproject.toml /tmp/
+COPY README.md /tmp/
+RUN pip install --no-cache-dir --upgrade pip setuptools wheel
+RUN cd /tmp && pip install --no-cache-dir -e .
+
+# Production stage - final minimal container
+FROM python:3.11-slim as production
+
+# Install runtime dependencies only
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    # Database client tools for backup functionality
+    mariadb-client \
+    postgresql-client \
+    sqlite3 \
+    # Network tools for health checks and operations
+    curl \
+    # Git for repository operations
+    git \
+    # CA certificates for HTTPS
+    ca-certificates \
+    # Timezone data
+    tzdata \
+    && rm -rf /var/lib/apt/lists/* \
+    && apt-get clean
+
+# Create non-privileged user
+RUN groupadd -r appgroup && useradd -r -g appgroup -d /app -s /bin/bash appuser
+
+# Set up application directory
+WORKDIR /app
+
+# Copy Python virtual environment from builder stage
+COPY --from=builder /opt/venv /opt/venv
+ENV PATH="/opt/venv/bin:$PATH"
+
+# Copy application source code
+COPY --chown=appuser:appgroup src/ /app/src/
+COPY --chown=appuser:appgroup pyproject.toml /app/
+COPY --chown=appuser:appgroup README.md /app/
+# LICENSE file not present - skip for now
+
+# Copy Docker-specific scripts
+COPY --chown=appuser:appgroup docker/entrypoint.api.sh /usr/local/bin/entrypoint.sh
+COPY --chown=appuser:appgroup docker/healthcheck.api.sh /usr/local/bin/healthcheck.sh
+
+# Make scripts executable
+RUN chmod +x /usr/local/bin/entrypoint.sh /usr/local/bin/healthcheck.sh
+
+# Create data directories with proper permissions
+RUN mkdir -p /data/logs /data/runs /data/backups /tmp/app && \
+    chown -R appuser:appgroup /data /tmp/app && \
+    chmod 755 /data/logs /data/runs /data/backups
+
+# Switch to non-privileged user
+USER appuser
+
+# Set environment variables
+ENV PYTHONPATH=/app \
+    PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    TZ=Asia/Shanghai \
+    API_PORT=8000
+
+# Expose API port
+EXPOSE 8000
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
+    CMD /usr/local/bin/healthcheck.sh
+
+# Use entrypoint script for startup validation
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
+
+# Security: Read-only root filesystem will be enforced at compose level
+# Writable directories: /data, /tmp/app (via tmpfs or volumes)

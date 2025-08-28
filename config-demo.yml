@@ -1,0 +1,29 @@
+# 演示配置文件
+# 注意：这是一个演示配置，请使用您自己的GitHub仓库和token
+
+github:
+  repo: "octocat/Hello-World"  # 这是GitHub的官方演示仓库
+  branch: "backup"
+  token: "REPLACE_WITH_YOUR_GITHUB_TOKEN"  # 请替换为您的真实token
+
+backup:
+  paths:
+    - "/Users/a1-6/iCloud云盘（归档）/Desktop/文稿 - 杰的MacBook Pro/开源项目/备份网站/test_website"
+  
+  include:
+    - "*.html"
+    - "*.css" 
+    - "*.js"
+    - "*.py"
+  
+  exclude:
+    - "*.log"
+    - "__pycache__/*"
+  
+  compress: true
+  incremental: true
+
+database:
+  enabled: false
+
+log_level: "INFO"

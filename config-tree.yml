@@ -1,0 +1,42 @@
+# 树形备份模式测试配置
+github:
+  repo: "testuser/backup-repo"
+  branch: "backup"
+  token: "ghp_test_token_placeholder"
+
+backup:
+  paths:
+    - "/Users/a1-6/iCloud云盘（归档）/Desktop/文稿 - 杰的MacBook Pro/开源项目/备份网站/test_website"
+  
+  include:
+    - "*.html"
+    - "*.css" 
+    - "*.js"
+    - "*.py"
+    - "*.txt"
+  
+  exclude:
+    - "*.log"
+    - "__pycache__/*"
+    - "*.pyc"
+  
+  # 新的配置选项
+  mode: "tree"                    # 使用树形备份模式
+  output_dir: "tree_backups"      # 自定义输出目录
+  archive_name_template: "site_backup_{timestamp}"  # 自定义命名模板
+  
+  # 文件系统选项
+  follow_symlinks: true           # 跟随符号链接
+  include_hidden: false           # 不包含隐藏文件
+  cross_filesystem: false         # 不跨文件系统边界
+  
+  # 向后兼容性
+  compress: false
+  incremental: true
+
+database:
+  enabled: false
+
+# 日志配置
+log_level: "INFO"
+log_file: "logs/tree-backup.log"

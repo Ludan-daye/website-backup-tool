@@ -1,0 +1,34 @@
+# Website Backup Ignore File
+# 类似 .gitignore，用于排除不需要备份的文件
+
+# 日志文件
+*.log
+*.log.*
+logs/
+
+# 临时文件
+*.tmp
+*.temp
+temp/
+cache/
+
+# 编译文件
+*.pyc
+__pycache__/
+*.class
+
+# 依赖包
+node_modules/
+vendor/
+
+# 系统文件
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# 大文件示例
+*.iso
+*.dmg
+*.zip
+*.tar.gz

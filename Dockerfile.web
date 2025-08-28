@@ -1,0 +1,88 @@
+# Website Backup Web Frontend - Production Docker Image
+# Multi-stage build: Node.js build environment + Nginx production server
+
+# Build stage - Node.js environment for building the React application
+FROM node:20-alpine as builder
+
+# Set working directory for build
+WORKDIR /build
+
+# Copy package files first (for better Docker layer caching)
+COPY web/package.json web/package-lock.json ./
+
+# Install dependencies (including dev dependencies needed for build)
+RUN npm ci --no-audit --no-fund --ignore-scripts
+
+# Copy source code
+COPY web/ ./
+
+# Build the application
+ARG VITE_API_BASE_URL=http://localhost:8000
+ENV VITE_API_BASE_URL=${VITE_API_BASE_URL}
+
+# Build the application (skip TypeScript compilation for container build)
+RUN npx vite build
+
+# Production stage - Nginx for serving static files
+FROM nginx:1.25-alpine as production
+
+# Install security updates and required packages
+RUN apk update && apk upgrade && \
+    apk add --no-cache \
+    # For timezone support
+    tzdata \
+    # For health checks
+    curl \
+    && rm -rf /var/cache/apk/*
+
+# Create non-privileged user for nginx
+RUN addgroup -g 1001 -S appgroup && \
+    adduser -u 1001 -S appuser -G appgroup
+
+# Copy built application from builder stage
+COPY --from=builder /build/dist /usr/share/nginx/html
+
+# Copy custom nginx configuration
+COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
+
+# Remove default nginx config
+RUN rm -f /etc/nginx/conf.d/default.conf.orig || true
+
+# Create directories nginx needs with proper permissions
+RUN mkdir -p /var/cache/nginx/client_temp \
+    /var/cache/nginx/proxy_temp \
+    /var/cache/nginx/fastcgi_temp \
+    /var/cache/nginx/uwsgi_temp \
+    /var/cache/nginx/scgi_temp \
+    /var/run/nginx \
+    && chown -R appuser:appgroup /var/cache/nginx \
+    && chown -R appuser:appgroup /var/run/nginx \
+    && chown -R appuser:appgroup /usr/share/nginx/html
+
+# Create nginx.pid file with proper permissions
+RUN touch /var/run/nginx.pid && \
+    chown appuser:appgroup /var/run/nginx.pid
+
+# Modify nginx.conf to run as non-root user
+RUN sed -i 's/user nginx;/user appuser;/g' /etc/nginx/nginx.conf && \
+    sed -i 's|/var/run/nginx.pid|/var/run/nginx.pid|g' /etc/nginx/nginx.conf
+
+# Switch to non-privileged user
+USER appuser
+
+# Set environment variables
+ENV TZ=Asia/Shanghai \
+    WEB_PORT=8080
+
+# Expose web port
+EXPOSE 8080
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+    CMD curl -f http://localhost:8080/healthz || exit 1
+
+# Start nginx in foreground
+CMD ["nginx", "-g", "daemon off;"]
+
+# Security: Read-only root filesystem will be enforced at compose level
+# Writable directories: /var/cache/nginx, /var/run/nginx (via tmpfs)

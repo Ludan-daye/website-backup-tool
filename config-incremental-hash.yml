@@ -1,0 +1,46 @@
+# 增量备份功能测试配置 - Hash模式
+github:
+  repo: "testuser/backup-repo"
+  branch: "backup"
+  token: "ghp_test_token_placeholder"
+
+backup:
+  paths:
+    - "/Users/a1-6/iCloud云盘（归档）/Desktop/文稿 - 杰的MacBook Pro/开源项目/备份网站/test_website"
+  
+  include:
+    - "*.html"
+    - "*.css" 
+    - "*.js"
+    - "*.py"
+    - "*.txt"
+  
+  exclude:
+    - "*.log"
+    - "__pycache__/*"
+    - "*.pyc"
+  
+  # 备份模式配置
+  mode: "archive"
+  output_dir: "hash_backups"
+  archive_name_template: "hash_backup_{timestamp}"
+  
+  # 增量备份配置 - Hash模式
+  incremental:
+    enabled: true
+    mode: "hash"                    # 使用hash模式进行更精确的检测
+    only_on_change: true
+    summary: true
+    state_dir: "runs/state_hash"    # 不同的状态目录
+  
+  # 文件系统选项
+  follow_symlinks: false
+  include_hidden: true
+  cross_filesystem: false
+
+database:
+  enabled: false
+
+# 日志配置
+log_level: "INFO"
+log_file: "logs/hash-backup.log"
